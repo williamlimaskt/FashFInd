@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "FashFind"
+version = "1.0.0"
+id = "artifacts/fashfind"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21420
+
+[services.development]
+run = "pnpm --filter @workspace/fashfind run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/fashfind", "run", "build" ]
+publicDir = "artifacts/fashfind/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21420"
+BASE_PATH = "/"

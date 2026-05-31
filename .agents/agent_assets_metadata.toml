@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "SdiLAQDtVpqoqX90KbHsb"
+uri = "file://fashfind-export.zip"
+type = "unspecified"
+title = "FashFind — projeto completo (.zip)"

@@ -1,0 +1,163 @@
+Transforme o projeto atual da FashFind de protótipo visual para MVP testável com dados reais.
+
+Contexto:
+O app atual está em TanStack Start + React + TypeScript + Tailwind + shadcn/ui. Hoje ele usa dados mockados diretamente na interface. Quero manter a identidade visual e as telas existentes, mas criar backend, persistência, ingestão de APIs e geração de insights estruturados.
+
+Objetivo:
+Construir um MVP testável que permita:
+
+1. Persistir dados no banco;
+2. Rodar seed inicial;
+3. Buscar sinais reais de APIs públicas;
+4. Normalizar esses sinais;
+5. Calcular scores simples;
+6. Gerar insights com IA ou fallback local;
+7. Exibir tudo no dashboard;
+8. Exportar relatório em markdown.
+
+Não usar n8n nem LangChain neste momento. A arquitetura deve ser implementada dentro do próprio app. n8n poderá ser usado futuramente apenas para orquestrar jobs agendados. LangChain poderá ser usado futuramente para um copiloto, mas o MVP deve usar chamada direta de LLM com JSON estruturado validado por Zod.
+
+Fase 1 — Banco e persistência:
+
+* Adicionar PostgreSQL usando a integração disponível no Replit.
+* Usar Drizzle ORM ou Prisma.
+* Criar tabelas:
+
+  * companies
+  * trend_topics
+  * external_signals
+  * context_signals
+  * sales_events
+  * insights
+  * reports
+* Criar migrations.
+* Criar seed com pelo menos 20 insights, 20 tendências, 60 sinais externos e 60 sinais de contexto.
+* Remover dados mockados hardcoded da rota principal e carregar dados do banco.
+
+Fase 2 — Rotas e backend:
+Criar server functions ou server routes para:
+
+* GET /api/dashboard/summary
+* GET /api/trends
+* GET /api/insights
+* GET /api/insights/:id
+* POST /api/insights/generate
+* POST /api/ingestion/open-meteo
+* POST /api/ingestion/ibge
+* POST /api/ingestion/mercado-livre
+* POST /api/upload/csv
+* POST /api/reports
+
+Todas as entradas devem ser validadas com Zod. Todas as respostas devem retornar DTOs, não entidades cruas do ORM.
+
+Fase 3 — Integrações reais:
+Implementar primeiro:
+
+1. Open-Meteo para clima e sazonalidade;
+2. IBGE para contexto regional;
+3. Mercado Livre para sinal de marketplace.
+
+Criar esta estrutura:
+
+* /src/server/integrations/open-meteo/client.ts
+* /src/server/integrations/open-meteo/mapper.ts
+* /src/server/integrations/open-meteo/types.ts
+* /src/server/integrations/ibge/client.ts
+* /src/server/integrations/ibge/mapper.ts
+* /src/server/integrations/ibge/types.ts
+* /src/server/integrations/mercado-livre/client.ts
+* /src/server/integrations/mercado-livre/mapper.ts
+* /src/server/integrations/mercado-livre/types.ts
+
+Cada integração deve:
+
+* buscar dados da API;
+* transformar para o formato interno;
+* salvar em external_signals ou context_signals;
+* guardar raw_payload_json para auditoria;
+* nunca expor chaves no frontend.
+
+Fase 4 — Normalização e scores:
+Criar:
+
+* /src/lib/normalization
+* /src/lib/scores
+
+Scores necessários:
+
+* consumption_score
+* search_score
+* social_score
+* context_score
+* saturation_score
+* confidence_score
+
+Os scores podem ser heurísticos. O importante é serem explicáveis e rastreáveis.
+
+Fase 5 — IA:
+Criar:
+
+* /src/lib/ai/generateInsight.ts
+* /src/lib/schemas/insightSchema.ts
+
+A IA deve receber dados estruturados e retornar JSON validado por Zod.
+
+A IA deve responder:
+
+* o que está acontecendo;
+* onde aparece com mais força;
+* como o consumidor parece se comportar;
+* por que isso pode estar acontecendo;
+* quais ações qualitativas podem ser consideradas.
+
+Proibições:
+
+* não recomendar quantidade de produção;
+* não dizer quantas unidades produzir;
+* não prometer venda futura;
+* não usar linguagem de certeza absoluta;
+* não salvar output sem validação.
+
+Se não houver chave de IA configurada, usar fallback local com templates.
+
+Fase 6 — Interface:
+Atualizar as telas para consumir dados reais:
+
+* dashboard;
+* trends;
+* insights;
+* insight detail;
+* regions;
+* upload;
+* reports.
+
+O usuário deve conseguir:
+
+* selecionar segmento;
+* selecionar região;
+* rodar ingestão manual de dados;
+* ver cards de insight;
+* abrir detalhe do insight;
+* ver fontes usadas;
+* ver nível de confiança;
+* exportar relatório em markdown.
+
+Critério de aceite:
+O MVP estará pronto quando eu conseguir demonstrar este fluxo:
+
+1. Acessar landing page;
+2. Entrar no dashboard;
+3. Rodar ingestão de Open-Meteo, IBGE e Mercado Livre;
+4. Ver os sinais salvos no banco;
+5. Gerar um insight;
+6. Abrir o detalhe do insight;
+7. Ver fontes, scores, explicação e ações sugeridas;
+8. Exportar um relatório markdown;
+9. Mostrar para uma confecção e validar se o insight é útil.
+
+Importante:
+Preserve a identidade visual atual da FashFind.
+Não transforme o produto em ERP.
+Não complique o MVP.
+Não use dados pessoais sensíveis.
+Não use secrets no frontend.

@@ -1,0 +1,1 @@
+- [FashFind stack architecture](fashfind-stack.md) — api-server on port 8080, fashfind proxies /api via Vite; API_SERVER_PORT env var required
